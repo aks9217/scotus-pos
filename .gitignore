@@ -9,3 +9,11 @@ __pycache__/
 # Downloaded tagger models (see models/README.md)
 models/*
 !models/README.md
+
+# Local development reports, predictions and fitted ensemble bundles
+results/
+
+# Separate case-outcome environment, weights, transcripts and derived tables
+.venv-outcomes/
+.outcome-models/
+data/outcomes/

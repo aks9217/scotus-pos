@@ -8,3 +8,4 @@ flair==0.15.1
 stanza==1.15.1
 torch==2.15.0
 truststore==0.10.5
+-r requirements-ensembles.txt

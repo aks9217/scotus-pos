@@ -1,0 +1,694 @@
+{
+  "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00",
+  "scope": "Read-only metadata audit of existing corpus modern SCDB-linked cases; no corpus expansion, raw transcript persistence, model training, final POS test, or project writes.",
+  "source_dataset_path": "data/raw/opinions_deduplicated.jsonl",
+  "retrieval_timestamp_limit": "Exact per-request timestamps were not captured in the original read-only requests. retrieval_timestamp is null rather than invented; evidence_recorded_at is when observed counts were transcribed from retained tool outputs.",
+  "method": "Oyez case URL candidates use term of first SCDB argument and docket; each response citation volume/page checked against exact local SCDB usCite; media hrefs followed and transcript sections/turns/text_blocks counted. Case advocates descriptions checked for explicit party-side wording. No name fuzzy joins or inferred speaker side assignments. Initial parser met advocates=null on eight records, then those eight were rechecked with null-safe extraction; counts here include successful rechecks.",
+  "summary": {
+    "candidate_cases": 21,
+    "exact_citation_matches": 21,
+    "cases_with_nonempty_transcript": 18,
+    "media_records": 24,
+    "nonempty_transcript_media": 21,
+    "cases_with_explicit_case_advocate_side_descriptions": 13,
+    "text_cases_with_explicit_case_advocate_sides": 11
+  },
+  "records": [
+    {
+      "record_id": "wol-105697",
+      "caseId": "1957-105",
+      "docketId": "1957-105-01",
+      "scdb_docket": "31",
+      "citation": "356 U.S. 617",
+      "scdb_date_argument": "12/12/1957",
+      "scdb_date_decision": "5/26/1958",
+      "source_url": "https://api.oyez.org/cases/1957/31",
+      "oyez_case_url": "https://api.oyez.org/cases/1957/31",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 2,
+      "nonempty_transcript_media_count": 2,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/13387",
+          "media_id": 13387,
+          "turn_count": 169,
+          "text_block_count": 399,
+          "nonempty_transcript": true
+        },
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/13534",
+          "media_id": 13534,
+          "turn_count": 138,
+          "text_block_count": 255,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-105835",
+      "caseId": "1958-048",
+      "docketId": "1958-048-01",
+      "scdb_docket": "43",
+      "citation": "358 U.S. 588",
+      "scdb_date_argument": "10/23/1958",
+      "scdb_date_decision": "2/24/1959",
+      "source_url": "https://api.oyez.org/cases/1958/43",
+      "oyez_case_url": "https://api.oyez.org/cases/1958/43",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/13633",
+          "media_id": 13633,
+          "turn_count": 45,
+          "text_block_count": 311,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-107439",
+      "caseId": "1966-094",
+      "docketId": "1966-094-01",
+      "scdb_docket": "116",
+      "citation": "387 U.S. 1",
+      "scdb_date_argument": "12/16/1966",
+      "scdb_date_decision": "5/15/1967",
+      "source_url": "https://api.oyez.org/cases/1966/116",
+      "oyez_case_url": "https://api.oyez.org/cases/1966/116",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited.",
+        "SCDB dateArgument 12/16/1966 disagrees with observed Oyez media title Oral Argument - December 06, 1966; unresolved."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/14968",
+          "media_id": 14968,
+          "turn_count": 516,
+          "text_block_count": 1070,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-107576",
+      "caseId": "1967-054",
+      "docketId": "1967-054-01",
+      "scdb_docket": "433",
+      "citation": "389 U.S. 486",
+      "scdb_date_argument": "12/4/1967",
+      "scdb_date_decision": "1/15/1968",
+      "source_url": "https://api.oyez.org/cases/1967/433",
+      "oyez_case_url": "https://api.oyez.org/cases/1967/433",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited.",
+        "Oyez title Penn-Central Merger and N & W Inclusion Cases differs from SCDB CITY OF POTTSVILLE v UNITED STATES; exact citation matches but consolidated-docket interpretation needs review."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/15174",
+          "media_id": 15174,
+          "turn_count": 617,
+          "text_block_count": 1794,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-107654",
+      "caseId": "1967-098",
+      "docketId": "1967-098-01",
+      "scdb_docket": "73",
+      "citation": "390 U.S. 544",
+      "scdb_date_argument": "3/4/1968",
+      "scdb_date_decision": "4/8/1968",
+      "source_url": "https://api.oyez.org/cases/1967/73",
+      "oyez_case_url": "https://api.oyez.org/cases/1967/73",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/15450",
+          "media_id": 15450,
+          "turn_count": 344,
+          "text_block_count": 601,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-107963",
+      "caseId": "1968-122",
+      "docketId": "1968-122-01",
+      "scdb_docket": "228",
+      "citation": "395 U.S. 402",
+      "scdb_date_argument": "4/22/1969",
+      "scdb_date_decision": "6/9/1969",
+      "source_url": "https://api.oyez.org/cases/1968/228",
+      "oyez_case_url": "https://api.oyez.org/cases/1968/228",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/15229",
+          "media_id": 15229,
+          "turn_count": 228,
+          "text_block_count": 468,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-108713",
+      "caseId": "1972-048",
+      "docketId": "1972-048-01",
+      "scdb_docket": "70-18",
+      "citation": "410 U.S. 113",
+      "scdb_date_argument": "12/13/1971",
+      "scdb_date_decision": "1/22/1973",
+      "source_url": "https://api.oyez.org/cases/1971/70-18",
+      "oyez_case_url": "https://api.oyez.org/cases/1971/70-18",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 2,
+      "nonempty_transcript_media_count": 2,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited.",
+        "Oyez first-argument case year 1971 differs from SCDB decision term 1972; contains 1971 argument and 1972 reargument."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/16147",
+          "media_id": 16147,
+          "turn_count": 232,
+          "text_block_count": 587,
+          "nonempty_transcript": true
+        },
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/16650",
+          "media_id": 16650,
+          "turn_count": 301,
+          "text_block_count": 568,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-108714",
+      "caseId": "1972-049",
+      "docketId": "1972-049-01",
+      "scdb_docket": "70-40",
+      "citation": "410 U.S. 179",
+      "scdb_date_argument": "12/13/1971",
+      "scdb_date_decision": "1/22/1973",
+      "source_url": "https://api.oyez.org/cases/1971/70-40",
+      "oyez_case_url": "https://api.oyez.org/cases/1971/70-40",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 2,
+      "nonempty_transcript_media_count": 2,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited.",
+        "Oyez first-argument case year 1971 differs from SCDB decision term 1972; contains 1971 argument and 1972 reargument."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/15657",
+          "media_id": 15657,
+          "turn_count": 147,
+          "text_block_count": 405,
+          "nonempty_transcript": true
+        },
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/17937",
+          "media_id": 17937,
+          "turn_count": 191,
+          "text_block_count": 470,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-109716",
+      "caseId": "1976-161",
+      "docketId": "1976-161-01",
+      "scdb_docket": "76-15",
+      "citation": "433 U.S. 36",
+      "scdb_date_argument": "2/28/1977",
+      "scdb_date_decision": "6/23/1977",
+      "source_url": "https://api.oyez.org/cases/1976/76-15",
+      "oyez_case_url": "https://api.oyez.org/cases/1976/76-15",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 0,
+      "transcript_available": false,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/23780",
+          "media_id": 23780,
+          "turn_count": 0,
+          "text_block_count": 0,
+          "nonempty_transcript": false
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-109883",
+      "caseId": "1977-105",
+      "docketId": "1977-105-01",
+      "scdb_docket": "76-1410",
+      "citation": "436 U.S. 748",
+      "scdb_date_argument": "2/28/1978",
+      "scdb_date_decision": "6/6/1978",
+      "source_url": "https://api.oyez.org/cases/1977/76-1410",
+      "oyez_case_url": "https://api.oyez.org/cases/1977/76-1410",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 0,
+      "transcript_available": false,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/23857",
+          "media_id": 23857,
+          "turn_count": 0,
+          "text_block_count": 0,
+          "nonempty_transcript": false
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-110176",
+      "caseId": "1979-028",
+      "docketId": "1979-028-01",
+      "scdb_docket": "78-253",
+      "citation": "444 U.S. 437",
+      "scdb_date_argument": "10/29/1979",
+      "scdb_date_decision": "1/21/1980",
+      "source_url": "https://api.oyez.org/cases/1979/78-253",
+      "oyez_case_url": "https://api.oyez.org/cases/1979/78-253",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/16522",
+          "media_id": 16522,
+          "turn_count": 277,
+          "text_block_count": 599,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-111159",
+      "caseId": "1983-080",
+      "docketId": "1983-080-01",
+      "scdb_docket": "82-1127",
+      "citation": "466 U.S. 408",
+      "scdb_date_argument": "11/8/1983",
+      "scdb_date_decision": "4/24/1984",
+      "source_url": "https://api.oyez.org/cases/1983/82-1127",
+      "oyez_case_url": "https://api.oyez.org/cases/1983/82-1127",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/18895",
+          "media_id": 18895,
+          "turn_count": 147,
+          "text_block_count": 340,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-111162",
+      "caseId": "1983-083",
+      "docketId": "1983-083-01",
+      "scdb_docket": "83-371",
+      "citation": "466 U.S. 463",
+      "scdb_date_argument": "3/21/1984",
+      "scdb_date_decision": "4/30/1984",
+      "source_url": "https://api.oyez.org/cases/1983/83-371",
+      "oyez_case_url": "https://api.oyez.org/cases/1983/83-371",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/19344",
+          "media_id": 19344,
+          "turn_count": 173,
+          "text_block_count": 510,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-112093",
+      "caseId": "1987-108",
+      "docketId": "1987-108-01",
+      "scdb_docket": "87-498",
+      "citation": "486 U.S. 531",
+      "scdb_date_argument": "4/19/1988",
+      "scdb_date_decision": "6/13/1988",
+      "source_url": "https://api.oyez.org/cases/1987/87-498",
+      "oyez_case_url": "https://api.oyez.org/cases/1987/87-498",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/23383",
+          "media_id": 23383,
+          "turn_count": 315,
+          "text_block_count": 587,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-112117",
+      "caseId": "1987-127",
+      "docketId": "1987-127-01",
+      "scdb_docket": "87-399",
+      "citation": "487 U.S. 59",
+      "scdb_date_argument": "3/21/1988",
+      "scdb_date_decision": "6/20/1988",
+      "source_url": "https://api.oyez.org/cases/1987/87-399",
+      "oyez_case_url": "https://api.oyez.org/cases/1987/87-399",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 0,
+      "transcript_available": false,
+      "explicit_case_advocate_side_descriptions_available": false,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/23372",
+          "media_id": 23372,
+          "turn_count": 0,
+          "text_block_count": 0,
+          "nonempty_transcript": false
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-112140",
+      "caseId": "1987-150",
+      "docketId": "1987-150-01",
+      "scdb_docket": "86-637",
+      "citation": "487 U.S. 735",
+      "scdb_date_argument": "1/11/1988",
+      "scdb_date_decision": "6/29/1988",
+      "source_url": "https://api.oyez.org/cases/1987/86-637",
+      "oyez_case_url": "https://api.oyez.org/cases/1987/86-637",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/19001",
+          "media_id": 19001,
+          "turn_count": 139,
+          "text_block_count": 414,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-112218",
+      "caseId": "1988-053",
+      "docketId": "1988-053-01",
+      "scdb_docket": "87-248",
+      "citation": "489 U.S. 593",
+      "scdb_date_argument": "1/11/1989",
+      "scdb_date_decision": "3/21/1989",
+      "source_url": "https://api.oyez.org/cases/1988/87-248",
+      "oyez_case_url": "https://api.oyez.org/cases/1988/87-248",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/19297",
+          "media_id": 19297,
+          "turn_count": 297,
+          "text_block_count": 570,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-117841",
+      "caseId": "1993-040",
+      "docketId": "1993-040-01",
+      "scdb_docket": "92-757",
+      "citation": "511 U.S. 244",
+      "scdb_date_argument": "10/13/1993",
+      "scdb_date_decision": "4/26/1994",
+      "source_url": "https://api.oyez.org/cases/1993/92-757",
+      "oyez_case_url": "https://api.oyez.org/cases/1993/92-757",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/20851",
+          "media_id": 20851,
+          "turn_count": 211,
+          "text_block_count": 513,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-118152",
+      "caseId": "1997-006",
+      "docketId": "1997-006-01",
+      "scdb_docket": "96-670",
+      "citation": "522 U.S. 67",
+      "scdb_date_argument": "10/6/1997",
+      "scdb_date_decision": "12/2/1997",
+      "source_url": "https://api.oyez.org/cases/1997/96-670",
+      "oyez_case_url": "https://api.oyez.org/cases/1997/96-670",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/20899",
+          "media_id": 20899,
+          "turn_count": 315,
+          "text_block_count": 560,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-118179",
+      "caseId": "1997-035",
+      "docketId": "1997-035-01",
+      "scdb_docket": "97-115",
+      "citation": "523 U.S. 57",
+      "scdb_date_argument": "1/21/1998",
+      "scdb_date_decision": "3/3/1998",
+      "source_url": "https://api.oyez.org/cases/1997/97-115",
+      "oyez_case_url": "https://api.oyez.org/cases/1997/97-115",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/21221",
+          "media_id": 21221,
+          "turn_count": 196,
+          "text_block_count": 414,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    },
+    {
+      "record_id": "wol-2621048",
+      "caseId": "1998-077",
+      "docketId": "1998-077-01",
+      "scdb_docket": "98-231",
+      "citation": "527 U.S. 308",
+      "scdb_date_argument": "3/31/1999",
+      "scdb_date_decision": "6/17/1999",
+      "source_url": "https://api.oyez.org/cases/1998/98-231",
+      "oyez_case_url": "https://api.oyez.org/cases/1998/98-231",
+      "exact_citation_match_observed": true,
+      "oral_media_count": 1,
+      "nonempty_transcript_media_count": 1,
+      "transcript_available": true,
+      "explicit_case_advocate_side_descriptions_available": true,
+      "speaker_side_turn_coverage_verified": false,
+      "date_flags": [
+        "Exact citation matched; decision-date and every argument-date agreement not fully audited."
+      ],
+      "media": [
+        {
+          "source_url": "https://api.oyez.org/case_media/oral_argument_audio/19908",
+          "media_id": 19908,
+          "turn_count": 286,
+          "text_block_count": 593,
+          "nonempty_transcript": true
+        }
+      ],
+      "retrieval_timestamp": null,
+      "evidence_recorded_at": "2026-11-28T10:56:37.477078-05:00"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Reuse the seven taggers and exact scientific-library versions from the POS study.
+-r requirements.txt
+# A Java runtime inside the outcome environment for Stanford, without a system install.
+jdk4py==25.0.5.1
+# spaCy's official model downloader installs its packages through pip.
+pip==26.3
