@@ -15,11 +15,20 @@ Metrics, for every system on the same tokens (all tags normalize_tag'd):
   * oracle accuracy (correct if any of the seven taggers is correct) and the share
     of the best-tagger-to-oracle gap each ensemble recovers. The oracle bounds
     systems that choose one of the seven tags; the Random Forest may output other tags;
-  * a diff breakdown against the frozen best individual tagger: corrections
-    (wrong -> right), new errors (right -> wrong), changed errors (wrong -> other
-    wrong), unchanged correct, unchanged errors, and the share of tokens whose tag
-    differs. These follow the categories named in Tuggener (2017); the exact
-    definitions have NOT yet been checked against the paper;
+  * Tuggener's (2017) comparative evaluation, checked against the paper (EACL 2017,
+    sections 2-3, Eq. 1, Algorithm 1, Tables 3, 4 and 9):
+      - diff(S1, S2) = share of all tokens whose labels differ between two outputs,
+        regardless of correctness (Eq. 1); reported for every pair of systems
+        next to their accuracy difference (Table 3);
+      - with S1 = frozen best tagger and S2 = each ensemble, the differing tokens are
+        split into corrections (S1 wrong, S2 right), new errors (S1 right, S2 wrong)
+        and changed errors (both wrong, different labels), each given as a count and
+        as a share of the differing tokens (Algorithm 1, Table 4);
+      - the most frequent label changes per class: S1->S2 for corrections and new
+        errors, gold->S1->S2 for changed errors (Table 4);
+      - oracle upper bound overall and for the ten most frequent gold tags, with its
+        gain over the best tagger (section 3, Table 9).
+    unchanged_correct / unchanged_error are extra counts not in the paper;
   * 95% percentile bootstrap intervals that resample whole case groups
     (case_group_id; 2,000 resamples, seed 18), and paired intervals for differences;
   * exact McNemar tests on paired token correctness, with Holm correction over the
@@ -96,7 +105,51 @@ def diff_breakdown(base: list[str], system: list[str], gold: list[str]) -> dict:
     out["tokens_differing"] = out["correction"] + out["new_error"] + out["changed_error"]
     out["share_differing"] = out["tokens_differing"] / n if n else 0.0
     out["net_gain"] = out["correction"] - out["new_error"]
+    d = out["tokens_differing"]
+    for k in ("correction", "new_error", "changed_error"):  # Tuggener reports each class as % of diff
+        out[f"{k}_pct_of_diff"] = out[k] / d if d else 0.0
     return out
+
+
+def diff_rate(a: list[str], b: list[str]) -> float:
+    """Tuggener (2017) Eq. 1: share of tokens whose labels differ between two outputs."""
+    return sum(x != y for x, y in zip(a, b)) / len(a) if a else 0.0
+
+
+def label_changes(base: list[str], system: list[str], gold: list[str], top: int = 5) -> list[list]:
+    """Tuggener (2017) Algorithm 1 / Table 4: most frequent label changes per class.
+    Corrections and new errors are written base->system; changed errors gold->base->system."""
+    groups: dict[str, Counter] = {"correction": Counter(), "new_error": Counter(), "changed_error": Counter()}
+    for b, s, g in zip(base, system, gold):
+        if b == s:
+            continue
+        if s == g:
+            groups["correction"][f"{b}→{s}"] += 1
+        elif b == g:
+            groups["new_error"][f"{b}→{s}"] += 1
+        else:
+            groups["changed_error"][f"{g}→{b}→{s}"] += 1
+    rows = []
+    for cls, c in groups.items():
+        total = sum(c.values())
+        rows += [[cls, pat, n, n / total] for pat, n in c.most_common(top)]
+    return rows
+
+
+def per_tag_upper_bound(table: TokenTable, baseline: str, top: int = 10) -> tuple[list[str], list[list]]:
+    """Tuggener (2017) Table 9: accuracy of each tagger on the most frequent gold tags, the
+    oracle upper bound, and its gain over the baseline (best single tagger)."""
+    gold = table.gold
+    oracle = oracle_correct(table)
+    tags = ["Overall"] + [t for t, _ in Counter(gold).most_common(top)]
+    rows = []
+    for tag in tags:
+        idx = [i for i, g in enumerate(gold) if tag == "Overall" or g == tag]
+        accs = [sum(table.preds[i][t] == gold[i] for i in idx) / len(idx) for t in TAGGER_COLUMNS]
+        ub = sum(oracle[i] for i in idx) / len(idx)
+        base = accs[TAGGER_COLUMNS.index(baseline)]
+        rows.append([tag, len(idx), *[f"{a:.4f}" for a in accs], f"{ub:.4f}", f"{ub - base:+.4f}"])
+    return ["tag", "n_tokens", *TAGGER_COLUMNS, "upper_bound", f"gain_vs_{baseline}"], rows
 
 
 def per_tag_rows(name: str, pred: list[str], gold: list[str]) -> list[list]:
@@ -205,6 +258,20 @@ def evaluate(table: TokenTable, systems: dict[str, list[str]], clusters: list[st
         d = diff_breakdown(systems[baseline], systems[e], gold)
         diff_rows.append([e, baseline, *[_fmt(d[f]) for f in DIFF_FIELDS]])
     _write_csv(out / f"{tag}_diff_vs_best.csv", ["system", "baseline", *DIFF_FIELDS], diff_rows)
+    changes = []
+    for e in [e for e in ENSEMBLES if e in systems]:
+        changes += [[e, baseline, cls, pat, n, f"{p:.4f}"]
+                    for cls, pat, n, p in label_changes(systems[baseline], systems[e], gold)]
+    _write_csv(out / f"{tag}_label_changes.csv",
+               ["system", "baseline", "class", "change", "count", "share_of_class"], changes)
+    names = list(systems)
+    pw = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            pw.append([a, b, f"{diff_rate(systems[a], systems[b]):.4f}", f"{abs(acc[a] - acc[b]):.4f}"])
+    _write_csv(out / f"{tag}_pairwise_diff.csv", ["system_a", "system_b", "diff", "abs_acc_diff"], pw)
+    head, ub_rows = per_tag_upper_bound(table, baseline)
+    _write_csv(out / f"{tag}_per_tag_upper_bound.csv", head, ub_rows)
     raw = []
     for a, b in pairs:
         b_, c_, p = mcnemar(correct[a], correct[b])
@@ -217,11 +284,12 @@ def evaluate(table: TokenTable, systems: dict[str, list[str]], clusters: list[st
                ["system_a", "system_b", "acc_diff", "diff_ci_low", "diff_ci_high",
                 "a_right_b_wrong", "a_wrong_b_right", "mcnemar_p", "mcnemar_p_holm"], sig_rows)
     plot_accuracy(summary, baseline, out / f"{tag}_accuracy.png", tag)
-    return {"summary": summary, "significance": sig_rows, "diff": diff_rows}
+    return {"summary": summary, "significance": sig_rows, "diff": diff_rows, "changes": changes}
 
 
 DIFF_FIELDS = ["correction", "new_error", "changed_error", "unchanged_correct", "unchanged_error",
-               "net_gain", "tokens_differing", "share_differing", "n_tokens"]
+               "net_gain", "tokens_differing", "share_differing", "n_tokens",
+               "correction_pct_of_diff", "new_error_pct_of_diff", "changed_error_pct_of_diff"]
 
 
 def _fmt(v):
@@ -446,9 +514,16 @@ def _print(rep: dict, title: str, baseline: str) -> None:
     print("\n| A vs B | Diff | Paired 95% CI | A✓B✗ | A✗B✓ | McNemar p | Holm p |\n|---|---:|---|---:|---:|---:|---:|")
     for a, b, d, lo, hi, bb, cc, p, pa in rep["significance"]:
         print(f"| {a} vs {b} | {d} | {lo} to {hi} | {bb} | {cc} | {p} | {pa} |")
-    print("\n| System | Corrections | New errors | Changed errors | Net |\n|---|---:|---:|---:|---:|")
-    for row in rep["diff"]:
-        print(f"| {row[0]} | {row[2]} | {row[3]} | {row[4]} | {row[7]} |")
+    print(f"\nTuggener (2017) breakdown vs {baseline} (class % = share of differing tokens)")
+    print("| System | diff | Corrections | New errors | Changed errors |\n|---|---:|---:|---:|---:|")
+    f = {k: i + 2 for i, k in enumerate(DIFF_FIELDS)}
+    for r in rep["diff"]:
+        pct = lambda k: f"{float(r[f[k + '_pct_of_diff']]):.1%} ({r[f[k]]})"
+        print(f"| {r[0]} | {float(r[f['share_differing']]):.2%} ({r[f['tokens_differing']]}/{r[f['n_tokens']]}) | "
+              f"{pct('correction')} | {pct('new_error')} | {pct('changed_error')} |")
+    print("\nTop label changes (RANDOM_FOREST vs baseline):")
+    for row in [r for r in rep["changes"] if r[0] == "RANDOM_FOREST"]:
+        print(f"  {row[2]:<14} {row[3]:<22} {row[4]:>4}  ({float(row[5]):.1%})")
 
 
 if __name__ == "__main__":

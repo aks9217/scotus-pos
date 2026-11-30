@@ -107,3 +107,27 @@ def test_kappa_rejects_misaligned_files():
     b = [Sentence("s1", ["a", "c"], {"GOLD": ["NN", "VB"]})]
     with pytest.raises(ValueError):
         pairwise_kappa({"A1": a, "A2": b})
+
+
+def test_tuggener_paper_table2_example():
+    # Tuggener (2017) Table 2: five cases A-E; S1 = A B C X Y, S2 = Z B C D U, S3 = Z W C D E.
+    # The paper's overlap (1 - diff) is S1,S2 40%, S2,S3 60%, S1,S3 20%.
+    s1, s2, s3 = list("ABCXY"), list("ZBCDU"), list("ZWCDE")
+    assert 1 - ev.diff_rate(s1, s2) == pytest.approx(0.4)
+    assert 1 - ev.diff_rate(s2, s3) == pytest.approx(0.6)
+    assert 1 - ev.diff_rate(s1, s3) == pytest.approx(0.2)
+
+
+def test_tuggener_class_shares_and_label_changes():
+    gold = ["NN", "VB", "JJ", "DT", "NN"]
+    base = ["NN", "NN", "NN", "DT", "VB"]
+    syst = ["VB", "VB", "RB", "DT", "NN"]
+    d = ev.diff_breakdown(base, syst, gold)
+    assert d["tokens_differing"] == 4 and d["share_differing"] == pytest.approx(0.8)
+    assert d["correction_pct_of_diff"] == pytest.approx(0.5)   # NN->VB, VB->NN
+    assert d["new_error_pct_of_diff"] == pytest.approx(0.25)
+    assert d["changed_error_pct_of_diff"] == pytest.approx(0.25)
+    rows = {(r[0], r[1]): r[2] for r in ev.label_changes(base, syst, gold)}
+    assert rows[("correction", "NN→VB")] == 1 and rows[("correction", "VB→NN")] == 1
+    assert rows[("new_error", "NN→VB")] == 1
+    assert rows[("changed_error", "JJ→NN→RB")] == 1   # gold -> baseline -> system

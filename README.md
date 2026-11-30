@@ -132,6 +132,26 @@ Run them in this order. Everything is deterministic (fixed seed 18, no shuffling
 - Unknown word: a word form not in `WSJ_02-21.pos`, exact case-sensitive match (322 dev tokens, 7.3%).
 - Bootstrap intervals resample whole case groups (2,000 resamples). Tokens in the same opinion are not independent, so McNemar p-values are optimistic; treat the intervals as the main evidence.
 - The baseline is the best individual tagger on dev: spaCy transformer.
+- Tuggener (2017) is reimplemented from the paper (sections 2–3, Eq. 1, Algorithm 1, Tables 3, 4 and 9):
+  - diff = the share of tokens two outputs label differently;
+  - the differing tokens split into corrections, new errors and changed errors, each also as a % of the differing tokens;
+  - the top label changes in each class;
+  - the oracle overall and for each tag.
+
+  A unit test reproduces the paper's Table 2 example.
+
+### Tuggener comparison (dev)
+
+| Ensemble vs spaCy transformer | diff | Corrections | New errors | Changed errors |
+|---|---:|---:|---:|---:|
+| Majority vote | 1.87% (83 tokens) | 44.6% | 39.8% | 15.7% |
+| Weighted vote | 1.97% (87) | 44.8% | 39.1% | 16.1% |
+| Random Forest | 3.86% (171) | 73.7% | 21.6% | 4.7% |
+
+- Voting changes few tokens, and almost 40% of its changes break a correct tag. Tuggener found the same pattern: every improved system introduces new errors.
+- About 74% of the Random Forest's changes are corrections. Its most common correction is IN→TO on "to" (48% of corrections).
+- Similar accuracy does not mean similar output. NLTK and Stanford differ by 0.02 points in accuracy but tag 7.45% of tokens differently.
+- The oracle gain over spaCy transformer is largest for JJ (+8.1 points) and NNP (+3.1).
 
 ### Dev results
 
@@ -160,7 +180,9 @@ Ensemble numbers are out-of-fold. 4,427 tokens. From `results/dev_metrics.csv` a
 | `ensemble_weights.json` | weights and tie order for each fold, and the final all-dev fit |
 | `meta_classifier.joblib`, `meta_classifier_config.json` | final Random Forest pipeline fitted on all dev, and its settings |
 | `dev_metrics.csv`, `dev_per_tag.csv`, `dev_top_confusions.csv`, `confusion/` | metrics |
-| `dev_diff_vs_best.csv`, `dev_significance.csv` | diff breakdown, paired CIs, McNemar |
+| `dev_diff_vs_best.csv`, `dev_label_changes.csv` | Tuggener breakdown against spaCy transformer: counts, % of differing tokens, top label changes |
+| `dev_pairwise_diff.csv`, `dev_per_tag_upper_bound.csv` | Tuggener diff for every pair of systems; oracle upper bound for each tag |
+| `dev_significance.csv` | paired CIs, McNemar |
 | `wsj24_vs_legal.csv`, `*.png` | comparison and plots |
 | `error_analysis.csv`, `error_analysis_summary.csv` | candidate errors for manual review (fill in `confirmed_category`, `reviewer`, `notes`) |
 | `environment.txt` | Python and library versions |
@@ -185,7 +207,6 @@ tags = model.predict(build_features(table))
 
 - Inter-annotator agreement: the independent annotation files (`data/gold/annotation/agreement/A1.tsv` etc.) are not in the repo. `python -m scotus_pos.agreement` reports "not available" until they are added.
 - The "to" convention mismatch is kept as is and reported separately; nothing in the gold set or `normalize_tag` was changed.
-- The diff breakdown uses the categories named in Tuggener (2017), but the definitions have not been checked against the paper.
 - Error-analysis flags are automatic candidates, not confirmed labels; they need manual review.
 
 ## Rules for the test set
