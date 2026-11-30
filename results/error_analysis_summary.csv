@@ -1,0 +1,8 @@
+category,tokens_flagged,all_seven_wrong,SPACY_TRF_errors,MAJORITY_errors,MAJORITY_corrections,MAJORITY_new_errors,WEIGHTED_errors,WEIGHTED_corrections,WEIGHTED_new_errors,RANDOM_FOREST_errors,RANDOM_FOREST_corrections,RANDOM_FOREST_new_errors
+case_name,500,2,38,32,11,5,30,13,5,7,34,3
+latin,80,9,13,16,0,3,16,0,3,11,4,2
+citation,178,6,20,17,5,2,17,5,2,6,15,1
+noun_verb,74,4,9,10,2,3,10,2,3,9,3,3
+archaic,8,3,3,3,0,0,3,0,0,5,0,2
+none,3652,6,101,102,21,22,103,21,23,50,78,27
+ALL,4427,23,170,166,37,33,165,39,34,81,126,37
