@@ -26,6 +26,15 @@ Outputs (results/):
                               wrong; context, all predictions, outcome vs baseline per
                               ensemble, flags, and EMPTY columns for manual review
                               (confirmed_category, reviewer, notes)
+  error_review.csv            the same rows with only the reviewer's columns: token, context,
+                              gold, best tagger, Random Forest, suggested_category (the flags
+                              in words), ai_draft_category / ai_draft_note (an AI assistant's
+                              draft from error_review_ai_draft.csv, NOT verified), and
+                              confirmed_category / reviewer / notes for humans to fill in, and
+                              assigned_to splitting the rows into three equal parts
+  error_analysis_confirmed_summary.csv
+                              written when error_review_confirmed.csv (the team's sign-off)
+                              exists: errors and Random Forest fixes per CONFIRMED category
   error_analysis_summary.csv  per category: tokens flagged (denominator), errors per
                               system, corrections / new errors per ensemble, and tokens
                               all seven taggers get wrong
@@ -114,6 +123,49 @@ def outcome(base: str, system: str, gold: str) -> str:
     return "changed_error" if system != base else "same_error"
 
 
+def _load_keyed(path: Path) -> dict[tuple[str, str], dict]:
+    if not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8") as fh:
+        return {(d["sent_id"], str(d["token_index"])): d for d in csv.DictReader(fh)}
+
+
+def write_confirmed_summary(rows: list[dict], confirmed: dict, baseline: str, path: Path) -> list[list]:
+    """Per human-confirmed category, over the reviewed error rows: errors per system and the
+    Random Forest's corrections / new errors against the baseline. A row with two categories
+    ("citation; latin") counts in both."""
+    by_cat: dict[str, list[dict]] = {}
+    missing = 0
+    for r in rows:
+        c = confirmed.get((r["sent_id"], str(r["token_index"])), {}).get("confirmed_category", "").strip()
+        if not c:
+            missing += 1
+            continue
+        for cat in [x.strip() for x in c.split(";") if x.strip()]:
+            by_cat.setdefault(cat, []).append(r)
+    order = [c for c in CATEGORIES + ["other"] if c in by_cat] + sorted(set(by_cat) - set(CATEGORIES) - {"other"})
+    head = ["confirmed_category", "error_rows", "all_seven_wrong", f"{baseline}_errors", "MAJORITY_errors",
+            "WEIGHTED_errors", "RANDOM_FOREST_errors", "RANDOM_FOREST_corrections", "RANDOM_FOREST_new_errors"]
+    out = []
+    for c in order:
+        rs = by_cat[c]
+        out.append([c, len(rs), sum(int(r["all_seven_wrong"]) for r in rs),
+                    sum(r[baseline] != r["gold"] for r in rs), sum(r["MAJORITY"] != r["gold"] for r in rs),
+                    sum(r["WEIGHTED"] != r["gold"] for r in rs), sum(r["RANDOM_FOREST"] != r["gold"] for r in rs),
+                    sum(r[f"RANDOM_FOREST_vs_{baseline}"] == "correction" for r in rs),
+                    sum(r[f"RANDOM_FOREST_vs_{baseline}"] == "new_error" for r in rs)])
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(head)
+        w.writerows(out)
+    print(f"\nConfirmed categories ({len(rows) - missing} of {len(rows)} rows reviewed):")
+    print("| Category | Rows | All 7 wrong | Base err | Maj err | Wtd err | RF err | RF fixes | RF new |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for r in out:
+        print("| " + " | ".join(str(x) for x in r) + " |")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", type=Path, default=RESULTS_DIR)
@@ -164,6 +216,32 @@ def main() -> None:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+
+    # simplified sheet for the manual review (same rows, same order, only the columns a reviewer needs)
+    third = -(-len(rows) // 3)
+    draft_path = results / "error_review_ai_draft.csv"   # AI-drafted labels, matched by sentence + position
+    draft = _load_keyed(draft_path)
+    confirmed = _load_keyed(results / "error_review_confirmed.csv")   # human sign-off, kept separate
+    review_fields = ["row", "assigned_to", "token", "context", "gold", "best_tagger", "random_forest",
+                     "suggested_category", "ai_draft_category", "ai_draft_note",
+                     "confirmed_category", "reviewer", "notes", "sent_id", "token_index"]
+    with (results / "error_review.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=review_fields)
+        w.writeheader()
+        for k, r in enumerate(rows):
+            w.writerow({
+                "row": k + 1, "assigned_to": f"Person {k // third + 1}",
+                "token": r["token"], "context": r["context"], "gold": r["gold"],
+                "best_tagger": r[baseline], "random_forest": r["RANDOM_FOREST"],
+                "suggested_category": "; ".join(c for c in CATEGORIES if r[f"flag_{c}"]) or "other",
+                "ai_draft_category": draft.get((r["sent_id"], str(r["token_index"])), {}).get("ai_draft_category", ""),
+                "ai_draft_note": draft.get((r["sent_id"], str(r["token_index"])), {}).get("ai_draft_note", ""),
+                **{k: confirmed.get((r["sent_id"], str(r["token_index"])), {}).get(k, "")
+                   for k in ("confirmed_category", "reviewer", "notes")},
+                "sent_id": r["sent_id"], "token_index": r["token_index"],
+            })
+    if confirmed:
+        write_confirmed_summary(rows, confirmed, baseline, results / "error_analysis_confirmed_summary.csv")
 
     # summary per category, over ALL dev tokens with that flag
     head = ["category", "tokens_flagged", "all_seven_wrong", f"{baseline}_errors"]

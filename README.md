@@ -171,6 +171,31 @@ Ensemble numbers are out-of-fold. 4,427 tokens. From `results/dev_metrics.csv` a
 - The Random Forest predicted a tag none of the seven taggers proposed 11 times (3 were correct). The oracle does not bound such outputs.
 - `results/wsj24_vs_legal.png`: HMM (−2.9), NLTK (−2.1) and Flair (−2.1) drop most from WSJ 24 to legal text. The "to" convention lowers the legal scores of the five modern taggers.
 
+### Error analysis (dev, reviewed)
+
+The 219 dev tokens where spaCy transformer or an ensemble is wrong were reviewed in three passes:
+
+1. Rule-based flags (`error_analysis.py`).
+2. A category for each token drafted by an AI assistant (Claude), with a reason (`results/error_review_ai_draft.csv`).
+3. Review by the team, who accepted the draft for all 219 rows (`results/error_review_confirmed.csv`).
+
+In the paper: "Error categories were drafted by an AI assistant and verified by the authors." A token can have two categories (e.g. `latin; citation`).
+
+| Confirmed category | Error tokens | All 7 taggers wrong | spaCy trf errors | Voting errors (maj / wtd) | RF errors | RF fixes | RF new errors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Case names | 18 | 1 | 17 | 14 / 12 | 3 | 15 | 1 |
+| Latin / foreign | 17 | 10 | 14 | 17 / 17 | 12 | 4 | 2 |
+| Citations | 28 | 10 | 25 | 23 / 23 | 13 | 13 | 1 |
+| Noun–verb ambiguity | 3 | 0 | 1 | 3 / 3 | 3 | 0 | 2 |
+| Archaic English | 9 | 4 | 6 | 5 / 5 | 7 | 2 | 3 |
+| Other | 157 | 6 | 118 | 117 / 118 | 51 | 96 | 29 |
+
+- The Random Forest fixes case names almost completely (17 → 3 errors) and halves citation errors (25 → 13).
+- Latin and archaic forms stay hard. Most of their errors are made by all seven taggers, so no ensemble that picks among them can fix those.
+- Noun–verb ambiguity is rare here: 3 tokens.
+- Most errors are "other". 61 of them are the "to" tagging rule; the rest include OCR and tokenization damage, participle vs. adjective, and small tag-rule differences.
+- The rule-based flags were often wrong. They flagged 44 error tokens as case names; the review kept 18, because most were "United States" or "State" used as names of places. That is why the reviewed counts are used here.
+
 ### Outputs in `results/`
 
 | File | Contents |
@@ -184,7 +209,10 @@ Ensemble numbers are out-of-fold. 4,427 tokens. From `results/dev_metrics.csv` a
 | `dev_pairwise_diff.csv`, `dev_per_tag_upper_bound.csv` | Tuggener diff for every pair of systems; oracle upper bound for each tag |
 | `dev_significance.csv` | paired CIs, McNemar |
 | `wsj24_vs_legal.csv`, `*.png` | comparison and plots |
-| `error_analysis.csv`, `error_analysis_summary.csv` | candidate errors for manual review (fill in `confirmed_category`, `reviewer`, `notes`) |
+| `error_analysis.csv`, `error_analysis_summary.csv` | every error token with all predictions and rule flags; summary by rule flag |
+| `error_review.csv` | the review sheet: rule flag, AI draft, confirmed category and reviewer for each error token |
+| `error_review_ai_draft.csv`, `error_review_confirmed.csv` | the AI draft and the team's sign-off, kept separate; `error_analysis.py` merges them |
+| `error_analysis_confirmed_summary.csv` | the reviewed error table above |
 | `environment.txt` | Python and library versions |
 
 To load the final Random Forest:
@@ -207,7 +235,6 @@ tags = model.predict(build_features(table))
 
 - Inter-annotator agreement: the independent annotation files (`data/gold/annotation/agreement/A1.tsv` etc.) are not in the repo. `python -m scotus_pos.agreement` reports "not available" until they are added.
 - The "to" convention mismatch is kept as is and reported separately; nothing in the gold set or `normalize_tag` was changed.
-- Error-analysis flags are automatic candidates, not confirmed labels; they need manual review.
 
 ## Rules for the test set
 

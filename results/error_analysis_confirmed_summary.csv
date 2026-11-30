@@ -1,0 +1,7 @@
+confirmed_category,error_rows,all_seven_wrong,SPACY_TRF_errors,MAJORITY_errors,WEIGHTED_errors,RANDOM_FOREST_errors,RANDOM_FOREST_corrections,RANDOM_FOREST_new_errors
+case_name,18,1,17,14,12,3,15,1
+latin,17,10,14,17,17,12,4,2
+citation,28,10,25,23,23,13,13,1
+noun_verb,3,0,1,3,3,3,0,2
+archaic,9,4,6,5,5,7,2,3
+other,157,6,118,117,118,51,96,29
