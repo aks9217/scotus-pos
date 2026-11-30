@@ -1,0 +1,103 @@
+{
+  "model": "sklearn Pipeline(OneHotEncoder(handle_unknown='ignore') + RandomForestClassifier)",
+  "random_forest_params": {
+    "n_estimators": 300,
+    "max_features": "sqrt",
+    "random_state": 18,
+    "n_jobs": -1
+  },
+  "categorical_features": [
+    "tag_NLTK",
+    "tag_STANFORD",
+    "tag_SPACY_SM",
+    "tag_SPACY_TRF",
+    "tag_FLAIR",
+    "tag_STANZA",
+    "tag_HMM",
+    "suf1",
+    "suf2",
+    "suf3"
+  ],
+  "binary_features": [
+    "init_upper",
+    "all_upper",
+    "has_digit",
+    "sent_initial",
+    "unknown"
+  ],
+  "feature_notes": {
+    "suffixes": "last 1-3 characters of the lowercased token",
+    "unknown": "token not in data/wsj/WSJ_02-21.pos word forms, exact case-sensitive match",
+    "sent_initial": "first token of its sentence"
+  },
+  "target": "normalize_tag(GOLD)",
+  "tuning": "none; configuration fixed before the first run",
+  "folds": "results/fold_assignments.csv (same as voting ensembles)",
+  "oof_accuracy": 0.9817031850011294,
+  "per_fold": [
+    {
+      "fold": 0,
+      "n_train": 3967,
+      "n_held_out": 460,
+      "accuracy": 0.967391304347826
+    },
+    {
+      "fold": 1,
+      "n_train": 4055,
+      "n_held_out": 372,
+      "accuracy": 0.9623655913978495
+    },
+    {
+      "fold": 2,
+      "n_train": 3952,
+      "n_held_out": 475,
+      "accuracy": 0.9957894736842106
+    },
+    {
+      "fold": 3,
+      "n_train": 3952,
+      "n_held_out": 475,
+      "accuracy": 0.9894736842105263
+    },
+    {
+      "fold": 4,
+      "n_train": 3936,
+      "n_held_out": 491,
+      "accuracy": 0.9877800407331976
+    },
+    {
+      "fold": 5,
+      "n_train": 3945,
+      "n_held_out": 482,
+      "accuracy": 0.975103734439834
+    },
+    {
+      "fold": 6,
+      "n_train": 3966,
+      "n_held_out": 461,
+      "accuracy": 0.9674620390455532
+    },
+    {
+      "fold": 7,
+      "n_train": 3969,
+      "n_held_out": 458,
+      "accuracy": 0.9890829694323144
+    },
+    {
+      "fold": 8,
+      "n_train": 4054,
+      "n_held_out": 373,
+      "accuracy": 0.9946380697050938
+    },
+    {
+      "fold": 9,
+      "n_train": 4047,
+      "n_held_out": 380,
+      "accuracy": 0.9868421052631579
+    }
+  ],
+  "oof_tags_outside_seven_predictions": 11,
+  "oof_tags_outside_seven_predictions_correct": 3,
+  "dev_unknown_tokens": 322,
+  "load": "joblib.load('results/meta_classifier.joblib').predict(build_features(table))"
+}

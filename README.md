@@ -1,6 +1,6 @@
 # scotus-pos
 
-This repo is for Stage 1 of the Group 18 project: how well do news-trained part-of-speech taggers, and ensembles of them, work on U.S. Supreme Court opinions? So far it holds the legal gold set, the code that builds it, the seven taggers' output on it, and their accuracy (see Results). The ensembles will be added later.
+This repo is for Stage 1 of the Group 18 project: how well do news-trained part-of-speech taggers, and ensembles of them, work on U.S. Supreme Court opinions? So far it holds the legal gold set, the code that builds it, the seven taggers' output on it, and their accuracy (see Results), plus the three ensembles and the full dev evaluation (see Ensembles and evaluation).
 
 ## Layout
 
@@ -11,6 +11,8 @@ data/gold/           the gold set: dev.tsv, test.tsv and the annotation files
 data/tagged/         the legal dev/test and WSJ 24 files with one column per tagger
 data/wsj/            WSJ sections 02-21 and 24 from Homework 3 (data/wsj/README.md)
 data/raw/            the source opinions (not in git; see Setup)
+results/             ensemble predictions, fitted models, dev metrics and plots
+tests/               unit tests (python -m pytest tests)
 models/              downloaded tagger models (not in git; see Setup)
 ```
 
@@ -93,6 +95,98 @@ Tokens scored: WSJ 24 32,853, legal dev 4,427. Change is in percentage points.
 - The HMM drops the most on legal text (2.9 points), then NLTK and Flair (2.1 each). spaCy transformer and Stanza hold steady.
 - Legal dev is small: with about 4,400 tokens, a 95% confidence interval is roughly ±0.6 points, so differences of under a point between taggers are not reliable yet.
 - OntoNotes 5 includes WSJ text, so the spaCy and Flair WSJ 24 scores may be inflated if section 24 was in their training data. Flair's 0.975 suggests it was.
+
+## Ensembles and evaluation
+
+Three ensembles combine the seven taggers' saved predictions. None of this needs the tagger models, Hugging Face or a GPU:
+
+```
+pip install -r requirements-analysis.txt   # numpy, pandas, scikit-learn, scipy, joblib, matplotlib, pytest
+python -m scotus_pos.validate              # step 0 checks on data/tagged/dev.tsv
+python -m scotus_pos.ensemble              # grouped folds, majority + weighted vote (out-of-fold)
+python -m scotus_pos.meta_classifier       # Random Forest (same folds, out-of-fold) + final model
+python -m scotus_pos.evaluate              # all dev metrics, CIs, McNemar, WSJ 24 comparison, plots
+python -m scotus_pos.error_analysis        # dev-only error categories, file for manual review
+python -m scotus_pos.agreement             # Cohen's kappa (needs the independent annotation files)
+python -m pytest tests
+```
+
+Run them in this order. Everything is deterministic (fixed seed 18, no shuffling), so rerunning reproduces `results/` exactly.
+
+| Module | Contents |
+|---|---|
+| `validate.py` | Checks that every row has all columns, no tag is missing or invalid, tokens and gold match `data/gold`, and IDs match the manifest |
+| `folds.py` | 10 grouped folds by `case_group_id` (27 groups in dev); a case never appears in both training and held-out parts |
+| `ensemble.py` | Majority vote; accuracy-weighted vote; tie rule; oracle; gap recovered |
+| `meta_classifier.py` | Random Forest over the 7 tags, suffixes, capitalization and a WSJ-unknown flag |
+| `evaluate.py` | Accuracy (overall, known/unknown, excluding "to"), per-tag P/R/F1, confusion matrices, diff vs best tagger, clustered bootstrap CIs, McNemar + Holm, plots, `--freeze`, `--final` |
+| `error_analysis.py` | Rule-based candidate flags for case names, Latin, citations, noun–verb ambiguity and archaic forms |
+| `agreement.py` | Pairwise Cohen's kappa from the independent annotation files; adjudication sheet for `build_gold` |
+
+**Method decisions** (fixed before any test-set use):
+
+- Votes use the normalized tags of all seven taggers. A missing prediction is an error; there is no abstention.
+- Weighted-vote weights are each tagger's token accuracy on the training folds.
+- Ties in either vote go to the tag proposed by the highest-ranked tagger, ranked by training-fold accuracy (column order on exact ties). With all-dev weights the order is spaCy transformer > Stanza > Flair > spaCy small > Stanford > NLTK > HMM.
+- Random Forest: `n_estimators=300, max_features="sqrt", random_state=18`, otherwise defaults. One-hot encoding ignores unseen categories, and the encoder and forest are fitted inside each fold. The configuration was not tuned.
+- Unknown word: a word form not in `WSJ_02-21.pos`, exact case-sensitive match (322 dev tokens, 7.3%).
+- Bootstrap intervals resample whole case groups (2,000 resamples). Tokens in the same opinion are not independent, so McNemar p-values are optimistic; treat the intervals as the main evidence.
+- The baseline is the best individual tagger on dev: spaCy transformer.
+
+### Dev results
+
+Ensemble numbers are out-of-fold. 4,427 tokens. From `results/dev_metrics.csv` and `results/dev_significance.csv`.
+
+| System | Accuracy | 95% CI | Unknown words | Excluding "to" | Gap recovered |
+|---|---:|---|---:|---:|---:|
+| spaCy transformer (best single) | 0.962 | 0.953–0.969 | 0.882 | 0.975 | – |
+| Majority vote | 0.963 | 0.955–0.970 | 0.891 | 0.975 | 2.7% |
+| Weighted vote | 0.963 | 0.955–0.970 | 0.888 | 0.975 | 3.4% |
+| Random Forest | 0.982 | 0.976–0.987 | 0.907 | 0.981 | 60.5% |
+| Oracle (any tagger right) | 0.995 | 0.992–0.997 | | | |
+
+- Majority and weighted voting do not differ reliably from spaCy transformer. The paired 95% interval for the difference includes zero, and McNemar Holm p = 1. They fix about 38 of its errors but introduce about 34 new ones. The weights are too similar (0.92–0.96) for weighting to change much: the two votes disagree on 4 tokens.
+- The Random Forest is 2.0 points better than spaCy transformer: paired CI +1.4 to +2.5 points, 126 corrections, 37 new errors.
+- Much of the Random Forest's gain comes from learning the gold set's conventions. The gold set tags every "to" as TO, while Stanford, both spaCy models, Flair and Stanza tag about half of them IN (the newer convention for prepositional "to"). Voting splits roughly 4–3 and gets 63 of 122 right; the forest gets all 122. It also learns "States" → NNPS, "v." → IN and "id." → FW. Excluding "to", the gain over spaCy transformer is 0.65 points.
+- The Random Forest predicted a tag none of the seven taggers proposed 11 times (3 were correct). The oracle does not bound such outputs.
+- `results/wsj24_vs_legal.png`: HMM (−2.9), NLTK (−2.1) and Flair (−2.1) drop most from WSJ 24 to legal text. The "to" convention lowers the legal scores of the five modern taggers.
+
+### Outputs in `results/`
+
+| File | Contents |
+|---|---|
+| `dev_predictions.tsv` | dev with MAJORITY, WEIGHTED and RANDOM_FOREST columns (out-of-fold) |
+| `fold_assignments.csv` | sentence → case group → fold |
+| `ensemble_weights.json` | weights and tie order for each fold, and the final all-dev fit |
+| `meta_classifier.joblib`, `meta_classifier_config.json` | final Random Forest pipeline fitted on all dev, and its settings |
+| `dev_metrics.csv`, `dev_per_tag.csv`, `dev_top_confusions.csv`, `confusion/` | metrics |
+| `dev_diff_vs_best.csv`, `dev_significance.csv` | diff breakdown, paired CIs, McNemar |
+| `wsj24_vs_legal.csv`, `*.png` | comparison and plots |
+| `error_analysis.csv`, `error_analysis_summary.csv` | candidate errors for manual review (fill in `confirmed_category`, `reviewer`, `notes`) |
+| `environment.txt` | Python and library versions |
+
+To load the final Random Forest:
+
+```python
+import joblib
+from scotus_pos.ensemble import load_table
+from scotus_pos.meta_classifier import build_features
+model = joblib.load("results/meta_classifier.joblib")
+table = load_table("some_tagged_file.tsv")        # needs the seven tagger columns
+tags = model.predict(build_features(table))
+```
+
+### Final test run (not yet run)
+
+1. Once the team agrees the systems are final, run `python -m scotus_pos.evaluate --freeze`. It records the baseline, the weights, and SHA-256 hashes of the models and the ensemble code in `results/frozen_config.json`.
+2. Run `python -m scotus_pos.evaluate --final` once. It refuses to run if there is no frozen config or if any frozen file has changed. It writes everything to `results/final/`.
+
+### Open issues
+
+- Inter-annotator agreement: the independent annotation files (`data/gold/annotation/agreement/A1.tsv` etc.) are not in the repo. `python -m scotus_pos.agreement` reports "not available" until they are added.
+- The "to" convention mismatch is kept as is and reported separately; nothing in the gold set or `normalize_tag` was changed.
+- The diff breakdown uses the categories named in Tuggener (2017), but the definitions have not been checked against the paper.
+- Error-analysis flags are automatic candidates, not confirmed labels; they need manual review.
 
 ## Rules for the test set
 

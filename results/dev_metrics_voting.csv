@@ -1,0 +1,11 @@
+system,kind,accuracy,n_tokens,gap_recovered_vs_best
+NLTK,tagger,0.9419,4427,
+STANFORD,tagger,0.9422,4427,
+SPACY_SM,tagger,0.9535,4427,
+SPACY_TRF,tagger,0.9616,4427,
+FLAIR,tagger,0.9541,4427,
+STANZA,tagger,0.9560,4427,
+HMM,tagger,0.9205,4427,
+MAJORITY,ensemble (out-of-fold),0.9625,4427,0.027
+WEIGHTED,ensemble (out-of-fold),0.9627,4427,0.034
+ORACLE,upper bound (any tagger correct),0.9948,4427,
