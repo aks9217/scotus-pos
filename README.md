@@ -226,10 +226,25 @@ table = load_table("some_tagged_file.tsv")        # needs the seven tagger colum
 tags = model.predict(build_features(table))
 ```
 
-### Final test run (not yet run)
+### Final test run (done, once)
 
-1. Once the team agrees the systems are final, run `python -m scotus_pos.evaluate --freeze`. It records the baseline, the weights, and SHA-256 hashes of the models and the ensemble code in `results/frozen_config.json`.
-2. Run `python -m scotus_pos.evaluate --final` once. It refuses to run if there is no frozen config or if any frozen file has changed. It writes everything to `results/final/`.
+1. After team sign-off, `python -m scotus_pos.evaluate --freeze` recorded the baseline, the weights, and SHA-256 hashes of the models and the ensemble code in `results/frozen_config.json`.
+2. `python -m scotus_pos.evaluate --final` was run once. It refuses to run if there is no frozen config or if any frozen file has changed. Outputs are in `results/final/`.
+
+Legal test set (350 sentences, 63 opinions, 10,664 tokens); baseline = spaCy transformer:
+
+| System | Dev | Test | Test 95% CI | Gap recovered (test) |
+|---|---:|---:|---|---:|
+| spaCy transformer | 0.9616 | 0.9597 | 0.953–0.965 | – |
+| Majority vote | 0.9625 | 0.9601 | 0.955–0.965 | 1.1% |
+| Weighted vote | 0.9627 | 0.9597 | 0.954–0.965 | 0.0% |
+| Random Forest | 0.9817 | 0.9786 | 0.973–0.983 | 57.4% |
+| Oracle | 0.9948 | 0.9927 | 0.990–0.995 | – |
+
+- The Random Forest beats spaCy transformer by 1.89 points (paired CI +1.46 to +2.34; McNemar Holm p < 0.001). Neither vote differs significantly from the baseline.
+- Excluding "to", the Random Forest still leads: 0.9781 vs. 0.9705.
+- Tuggener breakdown vs. spaCy transformer: the Random Forest changes 3.84% of tokens (70.4% corrections, 21.0% new errors, 8.6% changed errors). Of its 288 corrections, 123 are IN→TO.
+- All test scores fall within the dev 95% CIs; test is 0.2–0.3 points lower for the ensembles.
 
 ### Open issues
 

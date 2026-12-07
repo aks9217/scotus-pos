@@ -1,0 +1,36 @@
+{
+  "frozen_at": "2026-12-07T18:57:19+00:00",
+  "baseline": "SPACY_TRF",
+  "baseline_rule": "highest legal-dev token accuracy; ties by column order",
+  "vote_weights": {
+    "NLTK": 0.9419471425344477,
+    "STANFORD": 0.9421730291393721,
+    "SPACY_SM": 0.9534673593855885,
+    "SPACY_TRF": 0.9615992771628642,
+    "FLAIR": 0.9541450192003614,
+    "STANZA": 0.955952112039756,
+    "HMM": 0.9204879150666365
+  },
+  "tie_order": [
+    "SPACY_TRF",
+    "STANZA",
+    "FLAIR",
+    "SPACY_SM",
+    "STANFORD",
+    "NLTK",
+    "HMM"
+  ],
+  "artifacts_sha256": {
+    "ensemble_weights.json": "eec4619c64a59b714a2016ca669b522840028796af7f7ce07f0bbf5ab0848a46",
+    "meta_classifier.joblib": "81a0d17ddcfa06c878354df835384ac692c88158cf4bda8a7de0887949fe3235",
+    "meta_classifier_config.json": "fa1030ea9545427da97e1c4543ba943d156ee3913d6356116ed00e5cdc9da596",
+    "fold_assignments.csv": "0b2229cdb186e6d9794623c154bf4b88db420c224692736c404cc609881ab28c"
+  },
+  "code_sha256": {
+    "ensemble.py": "17517e9b72e8986eb100025c699a7afa2509a9e5106157c0a1eda13e5aaf4322",
+    "meta_classifier.py": "39c47b87fa3dee767a091620d7c144d6ab5728dbdb361301882a092d59292e98",
+    "evaluate.py": "dd59defb921754322db66d3c71692aace9889391012b39b48bb9b0bf642c952a",
+    "tagset.py": "9f2ec188dc14255a23410e72a9424d216eaad42a916d7c41713fd778e3a8cc99",
+    "folds.py": "aabf57c86e724928e1a6d00a12150fc5a0894b708f7f5cd06980f20e498ee865"
+  }
+}

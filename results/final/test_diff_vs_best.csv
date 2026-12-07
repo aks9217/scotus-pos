@@ -1,0 +1,4 @@
+system,baseline,correction,new_error,changed_error,unchanged_correct,unchanged_error,net_gain,tokens_differing,share_differing,n_tokens,correction_pct_of_diff,new_error_pct_of_diff,changed_error_pct_of_diff
+MAJORITY,SPACY_TRF,111,107,46,10127,273,4,264,0.0248,10664,0.4205,0.4053,0.1742
+WEIGHTED,SPACY_TRF,114,114,47,10120,269,0,275,0.0258,10664,0.4145,0.4145,0.1709
+RANDOM_FOREST,SPACY_TRF,288,86,35,10148,107,202,409,0.0384,10664,0.7042,0.2103,0.0856
