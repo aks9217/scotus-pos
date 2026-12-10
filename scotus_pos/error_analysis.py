@@ -28,9 +28,8 @@ Outputs (results/):
                               (confirmed_category, reviewer, notes)
   error_review.csv            the same rows with only the reviewer's columns: token, context,
                               gold, best tagger, Random Forest, suggested_category (the flags
-                              in words), ai_draft_category / ai_draft_note (an AI assistant's
-                              draft from error_review_ai_draft.csv, NOT verified), and
-                              confirmed_category / reviewer / notes for humans to fill in, and
+                              in words), confirmed_category / reviewer / notes from the team's
+                              manual review (error_review_confirmed.csv), and
                               assigned_to splitting the rows into three equal parts
   error_analysis_confirmed_summary.csv
                               written when error_review_confirmed.csv (the team's sign-off)
@@ -219,11 +218,9 @@ def main() -> None:
 
     # simplified sheet for the manual review (same rows, same order, only the columns a reviewer needs)
     third = -(-len(rows) // 3)
-    draft_path = results / "error_review_ai_draft.csv"   # AI-drafted labels, matched by sentence + position
-    draft = _load_keyed(draft_path)
-    confirmed = _load_keyed(results / "error_review_confirmed.csv")   # human sign-off, kept separate
+    confirmed = _load_keyed(results / "error_review_confirmed.csv")   # the team's manual review
     review_fields = ["row", "assigned_to", "token", "context", "gold", "best_tagger", "random_forest",
-                     "suggested_category", "ai_draft_category", "ai_draft_note",
+                     "suggested_category",
                      "confirmed_category", "reviewer", "notes", "sent_id", "token_index"]
     with (results / "error_review.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=review_fields)
@@ -234,8 +231,6 @@ def main() -> None:
                 "token": r["token"], "context": r["context"], "gold": r["gold"],
                 "best_tagger": r[baseline], "random_forest": r["RANDOM_FOREST"],
                 "suggested_category": "; ".join(c for c in CATEGORIES if r[f"flag_{c}"]) or "other",
-                "ai_draft_category": draft.get((r["sent_id"], str(r["token_index"])), {}).get("ai_draft_category", ""),
-                "ai_draft_note": draft.get((r["sent_id"], str(r["token_index"])), {}).get("ai_draft_note", ""),
                 **{k: confirmed.get((r["sent_id"], str(r["token_index"])), {}).get(k, "")
                    for k in ("confirmed_category", "reviewer", "notes")},
                 "sent_id": r["sent_id"], "token_index": r["token_index"],

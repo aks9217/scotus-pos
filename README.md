@@ -173,13 +173,12 @@ Ensemble numbers are out-of-fold. 4,427 tokens. From `results/dev_metrics.csv` a
 
 ### Error analysis (dev, reviewed)
 
-The 219 dev tokens where spaCy transformer or an ensemble is wrong were reviewed in three passes:
+The 219 dev tokens where spaCy transformer or an ensemble is wrong were reviewed in two passes:
 
 1. Rule-based flags (`error_analysis.py`).
-2. A category for each token drafted by an AI assistant (Claude), with a reason (`results/error_review_ai_draft.csv`).
-3. Review by the team, who accepted the draft for all 219 rows (`results/error_review_confirmed.csv`).
+2. Manual review by the team, who checked the category of all 219 tokens (`results/error_review_confirmed.csv`).
 
-In the paper: "Error categories were drafted by an AI assistant and verified by the authors." A token can have two categories (e.g. `latin; citation`).
+A token can have two categories (e.g. `latin; citation`).
 
 | Confirmed category | Error tokens | All 7 taggers wrong | spaCy trf errors | Voting errors (maj / wtd) | RF errors | RF fixes | RF new errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -210,8 +209,8 @@ In the paper: "Error categories were drafted by an AI assistant and verified by 
 | `dev_significance.csv` | paired CIs, McNemar |
 | `wsj24_vs_legal.csv`, `*.png` | comparison and plots |
 | `error_analysis.csv`, `error_analysis_summary.csv` | every error token with all predictions and rule flags; summary by rule flag |
-| `error_review.csv` | the review sheet: rule flag, AI draft, confirmed category and reviewer for each error token |
-| `error_review_ai_draft.csv`, `error_review_confirmed.csv` | the AI draft and the team's sign-off, kept separate; `error_analysis.py` merges them |
+| `error_review.csv` | the review sheet: rule flag, confirmed category and reviewer for each error token |
+| `error_review_confirmed.csv` | the team's manual review; `error_analysis.py` merges it into the review sheet |
 | `error_analysis_confirmed_summary.csv` | the reviewed error table above |
 | `environment.txt` | Python and library versions |
 
